@@ -13,7 +13,7 @@
 - [x] Task: 實作圖片壓縮服務類別 (ImageCompressionService) 3c641b4
     - [x] 撰寫單元測試驗證壓縮至 1024px 的邏輯
     - [x] 實作壓縮邏輯
-- [x] Task: 實作 Gemini AI 服務類別 (GeminiAIService)
+- [x] Task: 實作 Gemini AI 服務類別 (GeminiAIService) b7f12b6
     - [x] 撰寫單元測試驗證單次請求生成 JSON 的邏輯
     - [x] 實作 Gemini API 串運用與錯誤處理
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: AI 核心邏輯實作 (TDD)' (Protocol in workflow.md)
