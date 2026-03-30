@@ -10,7 +10,7 @@
 - **Filament v5 + Livewire**: 高效的後台管理介面框架，結合 Livewire 與 Alpine.js 提供豐富的互動體驗。
 
 ## 資料庫 (Database)
-- **PostgreSQL**: 功能強大且穩定的關聯式資料庫，支援結構化與非結構化數據存儲。
+- **SQLite**: 輕量級且易於管理的資料庫，適合 MVP 階段快速開發。
 
 ## AI 與 SDKs (AI Integration)
 - **Google Gemini 1.5 Flash**: 使用 `google-gemini-php/client` SDK 實作視覺大語言模型應用。
