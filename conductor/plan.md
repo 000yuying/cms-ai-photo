@@ -1,7 +1,7 @@
 # Track: 實作 AI 商品自動上架核心功能 (MVP) - Implementation Plan
 
 ## Phase 1: 基礎環境與套件安裝
-- [x] Task: 安裝 Laravel 13 環境與必備套件 (Composer requirements)
+- [x] Task: 安裝 Laravel 13 環境與必備套件 (Composer requirements) cd3e3fa
     - [x] 安裝 `google-gemini-php/client`
     - [x] 安裝 `intervention/image`
     - [x] 安裝 `spatie/laravel-translatable`
