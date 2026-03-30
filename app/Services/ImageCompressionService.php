@@ -9,7 +9,7 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class ImageCompressionService
 {
-    protected $manager;
+    protected ImageManager $manager;
 
     public function __construct()
     {

@@ -14,5 +14,6 @@
 
 ## AI 與 SDKs (AI Integration)
 - **Google Gemini 1.5 Flash**: 使用 `google-gemini-php/client` SDK 實作視覺大語言模型應用。
+- **Laravel Boost**: 官方 AI 輔助開發啟動套件，提供精確的專案上下文與 MCP 伺服器。
 - **Intervention Image**: 圖片壓縮與處理。
 - **Spatie Translatable**: 支援模型欄位的多語系存儲與翻譯。

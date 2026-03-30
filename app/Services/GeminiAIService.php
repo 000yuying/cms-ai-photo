@@ -4,25 +4,21 @@ namespace App\Services;
 
 use Gemini\Contracts\ClientContract;
 use Gemini\Data\Blob;
-use Gemini\Data\Content;
 use Gemini\Enums\MimeType;
 use Exception;
 
 class GeminiAIService
 {
-    protected ClientContract $client;
-
-    public function __construct(ClientContract $client)
-    {
-        $this->client = $client;
-    }
+    public function __construct(
+        protected ClientContract $client
+    ) {}
 
     /**
      * Analyze an image and generate SEO content in Traditional Chinese and English.
      *
      * @param  string  $imageData  Binary image data
      * @param  string  $mimeType   e.g., 'image/jpeg'
-     * @return array
+     * @return array<string, array<string, string>>
      * @throws Exception
      */
     public function analyzeImage(string $imageData, string $mimeType): array
@@ -58,11 +54,12 @@ PROMPT;
         $text = $response->text();
         
         // Clean the response text (sometimes Gemini adds ```json ... ```)
-        $text = preg_replace('/^```json\s*|\s*```$/i', '', trim($text));
+        $text = (string) preg_replace('/^```json\s*|\s*```$/i', '', trim($text));
 
+        /** @var array<string, array<string, string>>|null $result */
         $result = json_decode($text, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($result)) {
             throw new Exception("Failed to parse Gemini AI response: " . json_last_error_msg());
         }
 
