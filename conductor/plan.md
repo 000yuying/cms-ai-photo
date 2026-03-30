@@ -5,7 +5,7 @@
     - [x] 安裝 `google-gemini-php/client`
     - [x] 安裝 `intervention/image`
     - [x] 安裝 `spatie/laravel-translatable`
-- [x] Task: 配置資料庫與 Spatie 多語系設定
+- [x] Task: 配置資料庫與 Spatie 多語系設定 aff4fec
     - [x] 執行 migration 並設定模型基類
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: 基礎環境與套件安裝' (Protocol in workflow.md)
 
