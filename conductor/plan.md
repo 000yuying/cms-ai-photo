@@ -10,7 +10,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 基礎環境與套件安裝' (Protocol in workflow.md) aeab999
 
 ## Phase 2: AI 核心邏輯實作 (TDD)
-- [x] Task: 實作圖片壓縮服務類別 (ImageCompressionService)
+- [x] Task: 實作圖片壓縮服務類別 (ImageCompressionService) 3c641b4
     - [x] 撰寫單元測試驗證壓縮至 1024px 的邏輯
     - [x] 實作壓縮邏輯
 - [ ] Task: 實作 Gemini AI 服務類別 (GeminiAIService)
