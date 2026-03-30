@@ -10,7 +10,11 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use App\Services\ImageCompressionService;
+use App\Services\GeminiAIService;
 use Illuminate\Http\UploadedFile;
+use Filament\Forms\Components\Actions\Action;
+use Illuminate\Support\Facades\Storage;
+use Filament\Notifications\Notification;
 
 class ProductResource extends Resource
 {
@@ -30,7 +34,44 @@ class ProductResource extends Resource
                             ->saveUploadedFileUsing(function (UploadedFile $file, ImageCompressionService $service) {
                                 return $service->compress($file, 'products');
                             })
-                            ->columnSpanFull(),
+                            ->columnSpanFull()
+                            ->hintAction(
+                                Action::make('generateAIContent')
+                                    ->label('AI 自動生成文案')
+                                    ->icon('heroicon-m-sparkles')
+                                    ->action(function (Forms\Set $set, $state, GeminiAIService $service) {
+                                        if (!$state) {
+                                            Notification::make()
+                                                ->title('請先上傳圖片')
+                                                ->danger()
+                                                ->send();
+                                            return;
+                                        }
+
+                                        try {
+                                            $imageData = Storage::disk('public')->get($state);
+                                            $mimeType = Storage::disk('public')->mimeType($state);
+                                            
+                                            $result = $service->analyzeImage($imageData, $mimeType);
+
+                                            $set('title.zh_TW', $result['zh_TW']['title']);
+                                            $set('seo_description.zh_TW', $result['zh_TW']['description']);
+                                            $set('title.en', $result['en']['title']);
+                                            $set('seo_description.en', $result['en']['description']);
+
+                                            Notification::make()
+                                                ->title('文案已自動生成')
+                                                ->success()
+                                                ->send();
+                                        } catch (\Exception $e) {
+                                            Notification::make()
+                                                ->title('AI 生成失敗')
+                                                ->body($e->getMessage())
+                                                ->danger()
+                                                ->send();
+                                        }
+                                    })
+                            ),
                     ]),
 
                 Forms\Components\Tabs::make('Languages')

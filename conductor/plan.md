@@ -22,9 +22,9 @@
 - [x] Task: 建立商品資源 (ProductResource) 與欄位設定 0b029c4
     - [x] 設定多語系欄位 (Title, SEO Description)
     - [x] 設定 FileUpload 欄位並掛載壓縮處理
-- [ ] Task: 實作自動生成按鈕與 Livewire 動畫
-    - [ ] 在 Resource 介面增加 Action 並觸發 AI 服務
-    - [ ] 實作 Loading 提示
+- [x] Task: 實作自動生成按鈕與 Livewire 動畫
+    - [x] 在 Resource 介面增加 Action 並觸發 AI 服務
+    - [x] 實作 Loading 提示
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Filament 後台介面開發' (Protocol in workflow.md)
 
 ## Phase 4: 品質保證與最終稽核
