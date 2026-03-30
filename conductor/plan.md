@@ -28,5 +28,5 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Filament 後台介面開發' (Protocol in workflow.md) b1e02d9
 
 ## Phase 4: 品質保證與最終稽核
-- [ ] Task: 執行全量測試並驗證覆蓋率是否達 90%
+- [x] Task: 執行全量測試並驗證覆蓋率是否達 90%
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: 品質保證與最終稽核' (Protocol in workflow.md)
