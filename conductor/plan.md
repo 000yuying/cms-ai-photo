@@ -1,13 +1,13 @@
 # Track: 實作 AI 商品自動上架核心功能 (MVP) - Implementation Plan
 
-## Phase 1: 基礎環境與套件安裝
+## Phase 1: 基礎環境與套件安裝 [checkpoint: aeab999]
 - [x] Task: 安裝 Laravel 13 環境與必備套件 (Composer requirements) cd3e3fa
     - [x] 安裝 `google-gemini-php/client`
     - [x] 安裝 `intervention/image`
     - [x] 安裝 `spatie/laravel-translatable`
 - [x] Task: 配置資料庫與 Spatie 多語系設定 aff4fec
     - [x] 執行 migration 並設定模型基類
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 基礎環境與套件安裝' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 基礎環境與套件安裝' (Protocol in workflow.md) aeab999
 
 ## Phase 2: AI 核心邏輯實作 (TDD)
 - [ ] Task: 實作圖片壓縮服務類別 (ImageCompressionService)
