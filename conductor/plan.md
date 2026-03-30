@@ -1,0 +1,32 @@
+# Track: 實作 AI 商品自動上架核心功能 (MVP) - Implementation Plan
+
+## Phase 1: 基礎環境與套件安裝
+- [x] Task: 安裝 Laravel 13 環境與必備套件 (Composer requirements)
+    - [x] 安裝 `google-gemini-php/client`
+    - [x] 安裝 `intervention/image`
+    - [x] 安裝 `spatie/laravel-translatable`
+- [ ] Task: 配置資料庫與 Spatie 多語系設定
+    - [ ] 執行 migration 並設定模型基類
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 基礎環境與套件安裝' (Protocol in workflow.md)
+
+## Phase 2: AI 核心邏輯實作 (TDD)
+- [ ] Task: 實作圖片壓縮服務類別 (ImageCompressionService)
+    - [ ] 撰寫單元測試驗證壓縮至 1024px 的邏輯
+    - [ ] 實作壓縮邏輯
+- [ ] Task: 實作 Gemini AI 服務類別 (GeminiAIService)
+    - [ ] 撰寫單元測試驗證單次請求生成 JSON 的邏輯
+    - [ ] 實作 Gemini API 串運用與錯誤處理
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: AI 核心邏輯實作 (TDD)' (Protocol in workflow.md)
+
+## Phase 3: Filament 後台介面開發
+- [ ] Task: 建立商品資源 (ProductResource) 與欄位設定
+    - [ ] 設定多語系欄位 (Title, SEO Description)
+    - [ ] 設定 FileUpload 欄位並掛載壓縮處理
+- [ ] Task: 實作自動生成按鈕與 Livewire 動畫
+    - [ ] 在 Resource 介面增加 Action 並觸發 AI 服務
+    - [ ] 實作 Loading 提示
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Filament 後台介面開發' (Protocol in workflow.md)
+
+## Phase 4: 品質保證與最終稽核
+- [ ] Task: 執行全量測試並驗證覆蓋率是否達 90%
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 品質保證與最終稽核' (Protocol in workflow.md)
