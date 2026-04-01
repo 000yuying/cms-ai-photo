@@ -2,35 +2,72 @@
 
 namespace App\Services;
 
+use App\Contracts\AIServiceInterface;
+use App\DTOs\AIProductContent;
+use Exception;
 use Gemini\Contracts\ClientContract;
 use Gemini\Data\Blob;
+use Gemini\Data\Content;
+use Gemini\Data\Part;
 use Gemini\Enums\MimeType;
-use Exception;
 
-class GeminiAIService
+class GeminiAIService implements AIServiceInterface
 {
     public function __construct(
         protected ClientContract $client
     ) {}
 
     /**
-     * Analyze an image and generate SEO content in Traditional Chinese and English.
-     *
-     * @param  string  $imageData  Binary image data
-     * @param  string  $mimeType   e.g., 'image/jpeg'
-     * @return array<string, array<string, string>>
-     * @throws Exception
+     * 分析圖片並生成商品 DTO
      */
-    public function analyzeImage(string $imageData, string $mimeType): array
+    public function analyzeImage(string $imageData, string $mimeType): AIProductContent
     {
-        $model = $this->client->generativeModel('gemini-1.5-flash');
+        $model = $this->client->generativeModel('gemini-2.0-flash-lite');
 
-        $prompt = <<<PROMPT
-You are a professional SEO copywriter. Analyze the provided image of a product and generate:
-1. A catchy product title.
-2. A SEO-friendly product description.
+        try {
+            $response = $model->generateContent(
+                $this->getPrompt(),
+                new Blob(
+                    mimeType: MimeType::from($mimeType),
+                    data: base64_encode($imageData)
+                ),
+            );
+        } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'Quota exceeded')) {
+                throw new Exception('AI 服務配額已達上限（Free Tier 限制）。請稍候再試，或檢查 Google AI Studio 的帳單設定。');
+            }
 
-Output the result STRICTLY as a JSON object in the following format:
+            if (str_contains($e->getMessage(), 'not found')) {
+                throw new Exception('找不到指定的 AI 模型 (gemini-2.0-flash-lite)。請確認您的 API 金鑰權限。');
+            }
+
+            throw new Exception('AI 生成過程中發生錯誤：' . $e->getMessage());
+        }
+
+
+        $text = $response->text();
+        $text = (string) preg_replace('/^```json\s*|\s*```$/i', '', trim($text));
+
+        $result = json_decode($text, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || ! is_array($result)) {
+            throw new Exception('無法解析 AI 回傳內容: '.json_last_error_msg());
+        }
+
+        return AIProductContent::fromArray($result);
+    }
+
+    /**
+     * 定義 AI 提示詞
+     */
+    protected function getPrompt(): string
+    {
+        return <<<'PROMPT'
+你是一位專業的電子商務 SEO 文案撰寫員。請分析提供的商品圖片並生成：
+1. 一個吸引人的商品標題。
+2. 一段符合 SEO 的商品描述。
+
+請嚴格以 JSON 格式輸出結果，格式如下：
 {
     "zh_TW": {
         "title": "繁體中文標題",
@@ -42,31 +79,5 @@ Output the result STRICTLY as a JSON object in the following format:
     }
 }
 PROMPT;
-
-        $response = $model->generateContent([
-            $prompt,
-            new Blob(
-                mimeType: MimeType::from($mimeType),
-                data: base64_encode($imageData)
-            )
-        ]);
-
-        $text = $response->text();
-        
-        // Clean the response text (sometimes Gemini adds ```json ... ```)
-        $text = (string) preg_replace('/^```json\s*|\s*```$/i', '', trim($text));
-
-        /** @var array<string, array<string, string>>|null $result */
-        $result = json_decode($text, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($result)) {
-            throw new Exception("Failed to parse Gemini AI response: " . json_last_error_msg());
-        }
-
-        if (!isset($result['zh_TW']) || !isset($result['en'])) {
-            throw new Exception("Gemini AI response missing required language keys.");
-        }
-
-        return $result;
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Translatable\HasTranslations;
 
 class Product extends BaseModel
 {
     use HasTranslations;
+    use HasFactory;
 
     protected $fillable = [
         'title',

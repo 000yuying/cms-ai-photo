@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Contracts\AIServiceInterface;
 use App\Services\GeminiAIService;
 use Gemini;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,9 +14,33 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(GeminiAIService::class, function ($app) {
+        // Cache bust: 2026-04-01 10:40
+        $this->app->singleton(AIServiceInterface::class, function ($app) {
+            $driver = config('services.ai_driver', 'gemini');
+
+            if ($driver === 'openrouter') {
+                return new \App\Services\OpenRouterAIService(
+                    config('services.openrouter.key'),
+                    config('services.openrouter.model')
+                );
+            }
+
+            if ($driver === 'groq') {
+                return new \App\Services\GroqAIService(
+                    config('services.groq.key'),
+                    config('services.groq.model')
+                );
+            }
+
+            // Default to Gemini
             $apiKey = config('services.gemini.key');
-            return new GeminiAIService(Gemini::client($apiKey));
+
+            return new GeminiAIService(
+                Gemini::factory()
+                    ->withApiKey($apiKey)
+                    ->withBaseUrl('https://generativelanguage.googleapis.com/v1/')
+                    ->make()
+            );
         });
     }
 

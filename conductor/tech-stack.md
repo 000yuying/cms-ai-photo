@@ -1,19 +1,30 @@
 # 技術棧 (Technology Stack)
 
+本專案採用現代化的 PHP 生態系與 AI 工具，確保開發效率與系統穩定性。
+
 ## 程式語言 (Languages)
-- **PHP 8.4+ (Laravel 13)**: 主要開發語言，適合快速構建 Laravel 應用程式，並與現有套件完美整合。
+- **PHP 8.4+**: 利用最新的 PHP 特性（如 Constructor Property Promotion 與加強的型別系統）。
 
 ## 後端框架 (Backend Framework)
-- **Laravel 13**: 功能強大、生態系完整，提供完善的路由、Eloquent ORM 和 API 指令支援。
+- **Laravel 13**: 提供穩定的核心架構、Eloquent ORM 與完善的測試工具。
 
-## 前端 UI 與 互動 (Frontend & UI)
-- **Filament v5 + Livewire**: 高效的後台管理介面框架，結合 Livewire 與 Alpine.js 提供豐富的互動體驗。
+## 管理介面 (Admin UI)
+- **Filament v5 + Livewire v4**: 高效的後台管理介面，結合 Livewire 提供豐富的即時互動體驗。
 
 ## 資料庫 (Database)
-- **SQLite**: 輕量級且易於管理的資料庫，適合 MVP 階段快速開發。
+- **SQLite**: 輕量級且易於管理的資料庫，適合 MVP 階段快速部署與開發。
 
 ## AI 與 SDKs (AI Integration)
-- **Google Gemini 1.5 Flash**: 使用 `google-gemini-php/client` SDK 實作視覺大語言模型應用。
-- **Laravel Boost**: 官方 AI 輔助開發啟動套件，提供精確的專案上下文與 MCP 伺服器。
-- **Intervention Image**: 圖片壓縮與處理。
-- **Spatie Translatable**: 支援模型欄位的多語系存儲與翻譯。
+- **Google Gemini 1.5 Flash**: 核心 AI 引擎，負責多模態視覺辨識與多語系文案生成。
+- **google-gemini-php/client**: 官方推薦的 PHP SDK。
+- **Laravel Boost**: 官方 AI 輔助開發套件，提供精確的專案上下文與 MCP 伺服器支援。
+
+## 圖片處理 (Image Processing)
+- **Intervention Image v4**: 負責圖片壓縮 (1024px) 與格式轉換。
+
+## 國際化 (Internationalization)
+- **Spatie Translatable**: 支援模型欄位的多語系 (繁體中文、英文) 存儲。
+
+## 品質與安全 (QA & Security)
+- **PHPUnit 12**: 用於 TDD 測試驅動開發。
+- **Laravel Pint**: 程式碼風格自動格式化工具。

@@ -42,4 +42,20 @@ class ImageCompressionService
 
         return $fullPath;
     }
+
+    /**
+     * Compress the image data to a maximum dimension and return the binary data.
+     */
+    public function compressToData(mixed $file, int $maxDimension = 1024): string
+    {
+        $path = $file instanceof UploadedFile ? $file->getRealPath() : $file;
+        $image = $this->manager->decode($path);
+
+        $image->scaleDown(
+            width: $image->width() > $image->height() ? $maxDimension : null,
+            height: $image->height() >= $image->width() ? $maxDimension : null
+        );
+
+        return (string) $image->encodeUsingMediaType('image/jpeg', 70); // Quality 70 for AI processing
+    }
 }

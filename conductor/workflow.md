@@ -1,333 +1,125 @@
-# Project Workflow
+# 專案工作流程 (Project Workflow)
 
-## Guiding Principles
+## 核心指導原則
 
-1. **The Plan is the Source of Truth:** All work must be tracked in `plan.md`
-2. **The Tech Stack is Deliberate:** Changes to the tech stack must be documented in `tech-stack.md` *before* implementation
-3. **Test-Driven Development:** Write unit tests before implementing functionality
-4. **High Code Coverage:** Aim for >90% code coverage for all modules
-5. **User Experience First:** Every decision should prioritize user experience
-6. **Non-Interactive & CI-Aware:** Prefer non-interactive commands. Use `CI=true` for watch-mode tools (tests, linters) to ensure single execution.
+1.  **計畫即真理**：所有的工作都必須在 `plan.md` 中進行追蹤。
+2.  **技術棧先行**：技術棧的任何異動，都必須在實作 *之前* 記錄在 `tech-stack.md` 中。
+3.  **測試驅動開發 (TDD)**：在實作功能之前，先撰寫單元測試。
+4.  **高代碼覆蓋率**：所有模組的代碼覆蓋率目標應大於 90%。
+5.  **使用者體驗至上**：每一項決定都應優先考慮使用者體驗 (UX)。
+6.  **非互動與 CI 友善**：優先使用非互動式指令。針對監控模式工具（測試、Linter）使用 `CI=true` 確保單次執行。
 
-## Task Workflow
+## 任務工作流
 
-All tasks follow a strict lifecycle:
+所有任務都遵循嚴格的生命週期：
 
-### Standard Task Workflow
+### 標準任務流程
 
-1. **Select Task:** Choose the next available task from `plan.md` in sequential order
+1.  **選擇任務**：按照順序從 `plan.md` 中選擇下一個可用任務。
+2.  **標記為進行中**：在開始工作前，將 `plan.md` 中的任務從 `[ ]` 改為 `[~]`。
+3.  **撰寫失敗測試 (紅燈階段)**：
+    *   為新功能或 Bug 修復建立新的測試檔案。
+    *   撰寫一個或多個單元測試，定義任務的預期行為與驗收標準。
+    *   **關鍵步驟**：執行測試並確認其如預期失敗。這是 TDD 的「紅燈」階段。在測試失敗前，不可繼續下一步。
+4.  **實作以通過測試 (綠燈階段)**：
+    *   撰寫最少量的應用程式碼，使失敗的測試通過。
+    *   再次執行測試套件，確認所有測試現在都已通過。這是「綠燈」階段。
+5.  **重構 (建議執行)**：
+    *   在有測試保護的情況下，重構實作代碼與測試代碼，以提升清晰度、消除重複並增強效能，同時不改變外部行為。
+    *   重構後重新執行測試，確保其依然通過。
+6.  **驗證覆蓋率**：使用專案指定的工具執行覆蓋率報告。
+    *   目標：新代碼覆蓋率 > 90%。
+7.  **記錄偏差**：若實作與技術棧定義不同：
+    *   **停止** 實作。
+    *   更新 `tech-stack.md` 加入新設計。
+    *   添加帶有日期的註記說明異動原因。
+    *   恢復實作。
+8.  **提交代碼變更**：
+    *   暫存與該任務相關的所有代碼變更。
+    *   提出清晰簡潔的提交訊息，例如：`feat(ui): Create basic HTML structure for calculator`。
+    *   執行提交 (Commit)。
+9.  **透過 Git Notes 附加任務總結**：
+    *   **步驟 9.1：取得提交雜湊**：取得剛完成提交的雜湊值 (`git log -1 --format="%H"`)。
+    *   **步驟 9.2：撰寫註記內容**：為完成的任務撰寫詳細總結。內容應包含任務名稱、變更摘要、所有建立/修改的檔案清單，以及變更的核心原因（Why）。
+    *   **步驟 9.3：附加註記**：使用 `git notes` 指令將總結附加到該提交。
+10. **取得並記錄任務提交 SHA**：
+    *   **步驟 10.1：更新計畫**：讀取 `plan.md`，找到已完成任務的行，將其狀態從 `[~]` 更新為 `[x]`，並附加該提交的前 7 位雜湊值。
+    *   **步驟 10.2：寫入計畫**：將更新後的內容寫回 `plan.md`。
+11. **提交計畫更新**：
+    *   暫存修改後的 `plan.md` 檔案並提交。
 
-2. **Mark In Progress:** Before beginning work, edit `plan.md` and change the task from `[ ]` to `[~]`
+### 階段完成驗證與存檔點協定 (Checkpoint Protocol)
 
-3. **Write Failing Tests (Red Phase):**
-   - Create a new test file for the feature or bug fix.
-   - Write one or more unit tests that clearly define the expected behavior and acceptance criteria for the task.
-   - **CRITICAL:** Run the tests and confirm that they fail as expected. This is the "Red" phase of TDD. Do not proceed until you have failing tests.
+**觸發時機**：當完成的任務同時也是 `plan.md` 中某個階段 (Phase) 的終點時，立即執行此協定。
 
-4. **Implement to Pass Tests (Green Phase):**
-   - Write the minimum amount of application code necessary to make the failing tests pass.
-   - Run the test suite again and confirm that all tests now pass. This is the "Green" phase.
+1.  **宣布協定開始**：通知使用者階段已完成，開始執行驗證與存檔點協定。
+2.  **確保階段變更的測試覆蓋率**：
+    *   **步驟 2.1：確定階段範圍**：讀取 `plan.md` 找到上一個階段存檔點的 SHA。若無，則範圍為自初次提交以來的所有變更。
+    *   **步驟 2.2：列出變更檔案**：執行 `git diff --name-only <previous_checkpoint_sha> HEAD`。
+    *   **步驟 2.3：驗證與建立測試**：針對清單中的每個代碼檔案，確保存在對應的測試檔案。若缺失，**必須** 建立之。
+3.  **執行自動化測試與主動除錯**：
+    *   宣布將使用的確切測試指令。例如：「我現在將執行自動化測試套件以驗證此階段。**指令：** `CI=true php artisan test`」。
+    *   若測試失敗，通知使用者並開始除錯（最多嘗試修復兩次）。
+4.  **提出詳細且具可操作性的手動驗證計畫**：
+    *   分析 `product.md` 等文件，提出逐步引導使用者的驗證過程。
+5.  **等待使用者明確回饋**：
+    *   詢問：「這是否符合您的預期？請回覆 yes 或提供需要修改的回饋。」
+    *   **暫停** 並等待回應。
+6.  **建立存檔點提交 (Checkpoint Commit)**：
+    *   執行帶有清晰訊息的提交（例如：`conductor(checkpoint): Checkpoint end of Phase X`）。
+7.  **透過 Git Notes 附加可審核的驗證報告**：
+    *   記錄測試指令、手動步驟與使用者確認結果。
+8.  **取得並記錄階段存檔點 SHA**：
+    *   將雜湊值記錄在 `plan.md` 的階段標題旁，格式為 `[checkpoint: <sha>]`。
+9.  **提交計畫更新**：
+    *   標記階段為完成並提交。
+10. **宣布完成**：通知使用者階段已完成且存檔點已建立。
 
-5. **Refactor (Optional but Recommended):**
-   - With the safety of passing tests, refactor the implementation code and the test code to improve clarity, remove duplication, and enhance performance without changing the external behavior.
-   - Rerun tests to ensure they still pass after refactoring.
+## 品質閘門 (Quality Gates)
 
-6. **Verify Coverage:** Run coverage reports using the project's chosen tools. For example, in a Python project, this might look like:
-   ```bash
-   pytest --cov=app --cov-report=html
-   ```
-   Target: >90% coverage for new code. The specific tools and commands will vary by language and framework.
+在標記任何任務完成前，請驗證：
+- [ ] 所有測試皆通過
+- [ ] 代碼覆蓋率達標 (>90%)
+- [ ] 代碼符合專案風格指引
+- [ ] 所有公開函式/方法皆有文檔註釋
+- [ ] 強制執行型別安全 (Type Safety)
+- [ ] 無 Linting 或靜態分析錯誤
+- [ ] 在行動裝置上運作正常（若適用）
+- [ ] 視需要更新了相關文檔
+- [ ] 未引入安全性漏洞
 
-7. **Document Deviations:** If implementation differs from tech stack:
-   - **STOP** implementation
-   - Update `tech-stack.md` with new design
-   - Add dated note explaining the change
-   - Resume implementation
+## 常用開發指令 (PHP/Laravel)
 
-8. **Commit Code Changes:**
-   - Stage all code changes related to the task.
-   - Propose a clear, concise commit message e.g, `feat(ui): Create basic HTML structure for calculator`.
-   - Perform the commit.
-
-9. **Attach Task Summary with Git Notes:**
-   - **Step 9.1: Get Commit Hash:** Obtain the hash of the *just-completed commit* (`git log -1 --format="%H"`).
-   - **Step 9.2: Draft Note Content:** Create a detailed summary for the completed task. This should include the task name, a summary of changes, a list of all created/modified files, and the core "why" for the change.
-   - **Step 9.3: Attach Note:** Use the `git notes` command to attach the summary to the commit.
-     ```bash
-     # The note content from the previous step is passed via the -m flag.
-     git notes add -m "<note content>" <commit_hash>
-     ```
-
-10. **Get and Record Task Commit SHA:**
-    - **Step 10.1: Update Plan:** Read `plan.md`, find the line for the completed task, update its status from `[~]` to `[x]`, and append the first 7 characters of the *just-completed commit's* commit hash.
-    - **Step 10.2: Write Plan:** Write the updated content back to `plan.md`.
-
-11. **Commit Plan Update:**
-    - **Action:** Stage the modified `plan.md` file.
-    - **Action:** Commit this change with a descriptive message (e.g., `conductor(plan): Mark task 'Create user model' as complete`).
-
-### Phase Completion Verification and Checkpointing Protocol
-
-**Trigger:** This protocol is executed immediately after a task is completed that also concludes a phase in `plan.md`.
-
-1.  **Announce Protocol Start:** Inform the user that the phase is complete and the verification and checkpointing protocol has begun.
-
-2.  **Ensure Test Coverage for Phase Changes:**
-    -   **Step 2.1: Determine Phase Scope:** To identify the files changed in this phase, you must first find the starting point. Read `plan.md` to find the Git commit SHA of the *previous* phase's checkpoint. If no previous checkpoint exists, the scope is all changes since the first commit.
-    -   **Step 2.2: List Changed Files:** Execute `git diff --name-only <previous_checkpoint_sha> HEAD` to get a precise list of all files modified during this phase.
-    -   **Step 2.3: Verify and Create Tests:** For each file in the list:
-        -   **CRITICAL:** First, check its extension. Exclude non-code files (e.g., `.json`, `.md`, `.yaml`).
-        -   For each remaining code file, verify a corresponding test file exists.
-        -   If a test file is missing, you **must** create one. Before writing the test, **first, analyze other test files in the repository to determine the correct naming convention and testing style.** The new tests **must** validate the functionality described in this phase's tasks (`plan.md`).
-
-3.  **Execute Automated Tests with Proactive Debugging:**
-    -   Before execution, you **must** announce the exact shell command you will use to run the tests.
-    -   **Example Announcement:** "I will now run the automated test suite to verify the phase. **Command:** `CI=true npm test`"
-    -   Execute the announced command.
-    -   If tests fail, you **must** inform the user and begin debugging. You may attempt to propose a fix a **maximum of two times**. If the tests still fail after your second proposed fix, you **must stop**, report the persistent failure, and ask the user for guidance.
-
-4.  **Propose a Detailed, Actionable Manual Verification Plan:**
-    -   **CRITICAL:** To generate the plan, first analyze `product.md`, `product-guidelines.md`, and `plan.md` to determine the user-facing goals of the completed phase.
-    -   You **must** generate a step-by-step plan that walks the user through the verification process, including any necessary commands and specific, expected outcomes.
-    -   The plan you present to the user **must** follow this format:
-
-        **For a Frontend Change:**
-        ```
-        The automated tests have passed. For manual verification, please follow these steps:
-
-        **Manual Verification Steps:**
-        1.  **Start the development server with the command:** `npm run dev`
-        2.  **Open your browser to:** `http://localhost:3000`
-        3.  **Confirm that you see:** The new user profile page, with the user's name and email displayed correctly.
-        ```
-
-        **For a Backend Change:**
-        ```
-        The automated tests have passed. For manual verification, please follow these steps:
-
-        **Manual Verification Steps:**
-        1.  **Ensure the server is running.**
-        2.  **Execute the following command in your terminal:** `curl -X POST http://localhost:8080/api/v1/users -d '{"name": "test"}'`
-        3.  **Confirm that you receive:** A JSON response with a status of `201 Created`.
-        ```
-
-5.  **Await Explicit User Feedback:**
-    -   After presenting the detailed plan, ask the user for confirmation: "**Does this meet your expectations? Please confirm with yes or provide feedback on what needs to be changed.**"
-    -   **PAUSE** and await the user's response. Do not proceed without an explicit yes or confirmation.
-
-6.  **Create Checkpoint Commit:**
-    -   Stage all changes. If no changes occurred in this step, proceed with an empty commit.
-    -   Perform the commit with a clear and concise message (e.g., `conductor(checkpoint): Checkpoint end of Phase X`).
-
-7.  **Attach Auditable Verification Report using Git Notes:**
-    -   **Step 7.1: Draft Note Content:** Create a detailed verification report including the automated test command, the manual verification steps, and the user's confirmation.
-    -   **Step 7.2: Attach Note:** Use the `git notes` command and the full commit hash from the previous step to attach the full report to the checkpoint commit.
-
-8.  **Get and Record Phase Checkpoint SHA:**
-    -   **Step 8.1: Get Commit Hash:** Obtain the hash of the *just-created checkpoint commit* (`git log -1 --format="%H"`).
-    -   **Step 8.2: Update Plan:** Read `plan.md`, find the heading for the completed phase, and append the first 7 characters of the commit hash in the format `[checkpoint: <sha>]`.
-    -   **Step 8.3: Write Plan:** Write the updated content back to `plan.md`.
-
-9. **Commit Plan Update:**
-    - **Action:** Stage the modified `plan.md` file.
-    - **Action:** Commit this change with a descriptive message following the format `conductor(plan): Mark phase '<PHASE NAME>' as complete`.
-
-10.  **Announce Completion:** Inform the user that the phase is complete and the checkpoint has been created, with the detailed verification report attached as a git note.
-
-### Quality Gates
-
-Before marking any task complete, verify:
-
-- [ ] All tests pass
-- [ ] Code coverage meets requirements (>90%)
-- [ ] Code follows project's code style guidelines (as defined in `code_styleguides/`)
-- [ ] All public functions/methods are documented (e.g., docstrings, JSDoc, GoDoc)
-- [ ] Type safety is enforced (e.g., type hints, TypeScript types, Go types)
-- [ ] No linting or static analysis errors (using the project's configured tools)
-- [ ] Works correctly on mobile (if applicable)
-- [ ] Documentation updated if needed
-- [ ] No security vulnerabilities introduced
-
-## Development Commands
-
-**AI AGENT INSTRUCTION: This section should be adapted to the project's specific language, framework, and build tools.**
-
-### Setup
+### 環境建置
 ```bash
-# Example: Commands to set up the development environment (e.g., install dependencies, configure database)
-# e.g., for a Node.js project: npm install
-# e.g., for a Go project: go mod tidy
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
 ```
 
-### Daily Development
+### 日常開發
 ```bash
-# Example: Commands for common daily tasks (e.g., start dev server, run tests, lint, format)
-# e.g., for a Node.js project: npm run dev, npm test, npm run lint
-# e.g., for a Go project: go run main.go, go test ./..., go fmt ./...
+php artisan serve
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
 ```
 
-### Before Committing
+### 提交前檢查
 ```bash
-# Example: Commands to run all pre-commit checks (e.g., format, lint, type check, run tests)
-# e.g., for a Node.js project: npm run check
-# e.g., for a Go project: make check (if a Makefile exists)
+vendor/bin/pint --format agent
+php artisan test
 ```
 
-## Testing Requirements
+## 定義完成 (Definition of Done)
 
-### Unit Testing
-- Every module must have corresponding tests.
-- Use appropriate test setup/teardown mechanisms (e.g., fixtures, beforeEach/afterEach).
-- Mock external dependencies.
-- Test both success and failure cases.
-
-### Integration Testing
-- Test complete user flows
-- Verify database transactions
-- Test authentication and authorization
-- Check form submissions
-
-### Mobile Testing
-- Test on actual iPhone when possible
-- Use Safari developer tools
-- Test touch interactions
-- Verify responsive layouts
-- Check performance on 3G/4G
-
-## Code Review Process
-
-### Self-Review Checklist
-Before requesting review:
-
-1. **Functionality**
-   - Feature works as specified
-   - Edge cases handled
-   - Error messages are user-friendly
-
-2. **Code Quality**
-   - Follows style guide
-   - DRY principle applied
-   - Clear variable/function names
-   - Appropriate comments
-
-3. **Testing**
-   - Unit tests comprehensive
-   - Integration tests pass
-   - Coverage adequate (>90%)
-
-4. **Security**
-   - No hardcoded secrets
-   - Input validation present
-   - SQL injection prevented
-   - XSS protection in place
-
-5. **Performance**
-   - Database queries optimized
-   - Images optimized
-   - Caching implemented where needed
-
-6. **Mobile Experience**
-   - Touch targets adequate (44x44px)
-   - Text readable without zooming
-   - Performance acceptable on mobile
-   - Interactions feel native
-
-## Commit Guidelines
-
-### Message Format
-```
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
-```
-
-### Types
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation only
-- `style`: Formatting, missing semicolons, etc.
-- `refactor`: Code change that neither fixes a bug nor adds a feature
-- `test`: Adding missing tests
-- `chore`: Maintenance tasks
-
-### Examples
-```bash
-git commit -m "feat(auth): Add remember me functionality"
-git commit -m "fix(posts): Correct excerpt generation for short posts"
-git commit -m "test(comments): Add tests for emoji reaction limits"
-git commit -m "style(mobile): Improve button touch targets"
-```
-
-## Definition of Done
-
-A task is complete when:
-
-1. All code implemented to specification
-2. Unit tests written and passing
-3. Code coverage meets project requirements
-4. Documentation complete (if applicable)
-5. Code passes all configured linting and static analysis checks
-6. Works beautifully on mobile (if applicable)
-7. Implementation notes added to `plan.md`
-8. Changes committed with proper message
-9. Git note with task summary attached to the commit
-
-## Emergency Procedures
-
-### Critical Bug in Production
-1. Create hotfix branch from main
-2. Write failing test for bug
-3. Implement minimal fix
-4. Test thoroughly including mobile
-5. Deploy immediately
-6. Document in plan.md
-
-### Data Loss
-1. Stop all write operations
-2. Restore from latest backup
-3. Verify data integrity
-4. Document incident
-5. Update backup procedures
-
-### Security Breach
-1. Rotate all secrets immediately
-2. Review access logs
-3. Patch vulnerability
-4. Notify affected users (if any)
-5. Document and update security procedures
-
-## Deployment Workflow
-
-### Pre-Deployment Checklist
-- [ ] All tests passing
-- [ ] Coverage >90%
-- [ ] No linting errors
-- [ ] Mobile testing complete
-- [ ] Environment variables configured
-- [ ] Database migrations ready
-- [ ] Backup created
-
-### Deployment Steps
-1. Merge feature branch to main
-2. Tag release with version
-3. Push to deployment service
-4. Run database migrations
-5. Verify deployment
-6. Test critical paths
-7. Monitor for errors
-
-### Post-Deployment
-1. Monitor analytics
-2. Check error logs
-3. Gather user feedback
-4. Plan next iteration
-
-## Continuous Improvement
-
-- Review workflow weekly
-- Update based on pain points
-- Document lessons learned
-- Optimize for user happiness
-- Keep things simple and maintainable
+當滿足以下條件時，任務即視為完成：
+1. 依據規格實作所有代碼。
+2. 撰寫並通過單元測試。
+3. 覆蓋率滿足專案要求。
+4. 文檔完整（若適用）。
+5. 通過所有 Linting 與靜態分析。
+6. 實作筆記已加入 `plan.md`。
+7. 以正確訊息提交變更。
+8. Git Note 任務總結已附加。
